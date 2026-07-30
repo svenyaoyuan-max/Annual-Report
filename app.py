@@ -7,6 +7,8 @@ Tab 2 — Dashboard: browse saved records, drill into any PDF
 Run:  python app.py   OR   ./run.sh
 """
 
+from __future__ import annotations  # allow `X | None` syntax on Python 3.9
+
 import sys
 
 

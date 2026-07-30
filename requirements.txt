@@ -1,0 +1,12 @@
+# Runtime dependencies for the deployed Streamlit app (app.py + extract.py)
+streamlit>=1.37
+pandas>=2.0
+pdfplumber>=0.11
+pymupdf>=1.24
+
+# Only needed if you also run the standalone akshare_explorer.py / cninfo_downloader.py.
+# Left commented out because akshare pulls heavy deps that slow (and sometimes break)
+# Streamlit Cloud builds. Uncomment locally if you use those extra tools.
+# akshare>=1.14
+# requests>=2.31
+# tqdm>=4.66

@@ -13,6 +13,8 @@ Usage:
     python extract.py path/to/report.pdf --pages 120 --json
 """
 
+from __future__ import annotations  # allow `X | None` syntax on Python 3.9
+
 import argparse
 import io
 import json
