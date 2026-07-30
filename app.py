@@ -9,25 +9,40 @@ Run:  python app.py   OR   ./run.sh
 
 import sys
 
-if __name__ == "__main__":
-    _inside_streamlit = False
+
+def _running_under_streamlit() -> bool:
+    """True when a Streamlit server is already running this script.
+
+    On Streamlit Cloud (and any `streamlit run`) the runtime is active, so we
+    must NEVER relaunch. If detection is uncertain we assume we ARE inside
+    Streamlit — spawning a subprocess on the cloud leaves a blank page.
+    """
     try:
-        from streamlit.runtime.scriptrunner import get_script_run_ctx
-        _inside_streamlit = get_script_run_ctx() is not None
+        from streamlit.runtime import exists as _st_runtime_exists
+        return _st_runtime_exists()
     except Exception:
         pass
-    if not _inside_streamlit:
-        import os, subprocess
-        try:
-            r = subprocess.run(["lsof", "-ti:8501"], capture_output=True, text=True)
-            for pid in r.stdout.strip().split():
-                if pid: os.kill(int(pid), 9)
-        except Exception:
-            pass
-        subprocess.run([sys.executable, "-m", "streamlit", "run", __file__,
-                        "--server.port", "8501", "--server.headless", "false",
-                        "--browser.gatherUsageStats", "false"])
-        sys.exit(0)
+    try:
+        from streamlit.runtime.scriptrunner import get_script_run_ctx
+        return get_script_run_ctx() is not None
+    except Exception:
+        return True  # can't tell — never risk relaunching on a hosted server
+
+
+# Local convenience only: `python app.py` re-invokes `streamlit run`. This block
+# is skipped whenever a Streamlit server is already active (local or cloud).
+if __name__ == "__main__" and not _running_under_streamlit():
+    import os, subprocess
+    try:
+        r = subprocess.run(["lsof", "-ti:8501"], capture_output=True, text=True)
+        for pid in r.stdout.strip().split():
+            if pid: os.kill(int(pid), 9)
+    except Exception:
+        pass
+    subprocess.run([sys.executable, "-m", "streamlit", "run", __file__,
+                    "--server.port", "8501", "--server.headless", "false",
+                    "--browser.gatherUsageStats", "false"])
+    sys.exit(0)
 
 # ── Imports ───────────────────────────────────────────────────────────────────
 
